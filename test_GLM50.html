@@ -1,0 +1,2360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORIGIN: The Cryogenic Frontier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+    <style>
+        :root {
+            --void: #050508;
+            --deep-space: #0a0b12;
+            --cosmic-surface: #12141f;
+            --nebula-edge: #1a1d2e;
+            --cryo-cyan: #00f0ff;
+            --cryo-dim: #007a82;
+            --neural-pink: #ff2d6a;
+            --bio-green: #00ff88;
+            --bio-dim: #00a654;
+            --plasma-white: #f0f4ff;
+            --text-primary: #e8ecf4;
+            --text-dim: #6b7280;
+            --lab-white: #ffffff;
+            --frost-alpha: rgba(0, 240, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: auto;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--void);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 2px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--void);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--cryo-cyan);
+        }
+
+        /* Typography System */
+        .editorial-xl {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(4rem, 15vw, 14rem);
+            font-weight: 400;
+            line-height: 0.85;
+            letter-spacing: -0.04em;
+        }
+
+        .editorial-lg {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(2.5rem, 8vw, 7rem);
+            font-weight: 400;
+            line-height: 0.95;
+            letter-spacing: -0.03em;
+        }
+
+        .editorial-body {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+            font-weight: 400;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        .system-mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 400;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .system-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .body-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 300;
+            line-height: 1.8;
+            color: var(--text-primary);
+        }
+
+        /* Star Field Canvas */
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Noise Overlay */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        /* Cursor */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 1px solid var(--cryo-cyan);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.1s ease, opacity 0.3s ease;
+            mix-blend-mode: difference;
+        }
+
+        .cursor-dot {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: var(--cryo-cyan);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10001;
+        }
+
+        /* Section Base */
+        section {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ============================================
+           SECTION 1: ENTRY - Transmission Received
+        ============================================ */
+        #entry {
+            height: 400vh;
+            background: var(--void);
+            position: relative;
+        }
+
+        .entry-content {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .transmission-line {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+        }
+
+        .transmission-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(0.9rem, 2vw, 1.2rem);
+            font-weight: 300;
+            color: var(--text-dim);
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            opacity: 0;
+        }
+
+        .origin-insignia {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            opacity: 0;
+        }
+
+        .origin-insignia h1 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(6rem, 20vw, 18rem);
+            font-weight: 400;
+            letter-spacing: -0.06em;
+            background: linear-gradient(180deg, var(--plasma-white) 0%, var(--cryo-cyan) 50%, var(--cryo-dim) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .origin-subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-top: 2rem;
+        }
+
+        .capsule-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 500px;
+            opacity: 0;
+        }
+
+        .cryo-capsule {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .capsule-body {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 180px;
+            height: 400px;
+            border: 1px solid var(--cryo-dim);
+            border-radius: 90px 90px 60px 60px;
+            background: linear-gradient(180deg, rgba(0, 240, 255, 0.02) 0%, rgba(0, 122, 130, 0.05) 100%);
+        }
+
+        .capsule-glass {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 280px;
+            border: 1px solid var(--cryo-cyan);
+            border-radius: 70px 70px 50px 50px;
+            background: rgba(0, 240, 255, 0.03);
+            overflow: hidden;
+        }
+
+        .frost-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 50% 30%, rgba(0, 240, 255, 0.1) 0%, transparent 50%);
+        }
+
+        .capsule-stats {
+            position: absolute;
+            bottom: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            width: 200px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 4px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+        }
+
+        .stat-label {
+            color: var(--text-dim);
+        }
+
+        .stat-value {
+            color: var(--cryo-cyan);
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 60px;
+            background: linear-gradient(180deg, var(--cryo-cyan), transparent);
+            animation: scrollPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 0.3; transform: scaleY(1); }
+            50% { opacity: 1; transform: scaleY(1.2); }
+        }
+
+        /* ============================================
+           SECTION 2: Cryogenic Vault
+        ============================================ */
+        #cryogenic-vault {
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--void) 0%, #080a10 50%, var(--void) 100%);
+            position: relative;
+            padding: 10vh 0;
+        }
+
+        .vault-header {
+            padding: 0 8vw;
+            margin-bottom: 10vh;
+        }
+
+        .vault-header .section-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.3em;
+            color: var(--cryo-cyan);
+            margin-bottom: 2rem;
+            display: block;
+        }
+
+        .vault-title {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(3rem, 10vw, 8rem);
+            font-weight: 400;
+            line-height: 0.95;
+            margin-bottom: 3rem;
+        }
+
+        .vault-description {
+            max-width: 600px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 300;
+            line-height: 1.9;
+            color: var(--text-dim);
+        }
+
+        .chambers-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            padding: 0 4vw;
+            margin-top: 10vh;
+        }
+
+        .chamber {
+            position: relative;
+            height: 70vh;
+            border: 1px solid var(--nebula-edge);
+            background: linear-gradient(180deg, rgba(0, 240, 255, 0.01) 0%, transparent 50%);
+            overflow: hidden;
+            transition: border-color 0.5s ease;
+        }
+
+        .chamber:hover {
+            border-color: var(--cryo-dim);
+        }
+
+        .chamber-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 300px;
+        }
+
+        .chamber-capsule {
+            width: 100%;
+            height: 100%;
+            border: 1px solid var(--cryo-dim);
+            border-radius: 60px 60px 40px 40px;
+            background: linear-gradient(180deg, rgba(0, 240, 255, 0.03) 0%, rgba(0, 122, 130, 0.02) 100%);
+            position: relative;
+        }
+
+        .chamber-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150%;
+            height: 120%;
+            background: radial-gradient(ellipse, rgba(0, 240, 255, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .chamber:hover .chamber-glow {
+            opacity: 1;
+        }
+
+        .chamber-data {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            right: 30px;
+        }
+
+        .chamber-id {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.2em;
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+        }
+
+        .chamber-metrics {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .metric {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .metric-bar {
+            flex: 1;
+            height: 1px;
+            background: var(--nebula-edge);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: var(--cryo-cyan);
+            transition: width 1s ease;
+        }
+
+        .metric-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            color: var(--cryo-cyan);
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .heartbeat-line {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            width: 100px;
+            height: 30px;
+        }
+
+        .heartbeat-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .heartbeat-path {
+            fill: none;
+            stroke: var(--cryo-cyan);
+            stroke-width: 1;
+            stroke-dasharray: 200;
+            stroke-dashoffset: 200;
+            animation: heartbeat 2s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { stroke-dashoffset: 200; }
+            50% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: -200; }
+        }
+
+        .frost-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0;
+            background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 240, 255, 0.05) 50%, transparent 100%);
+        }
+
+        /* ============================================
+           SECTION 3: Biotechnical Evolution (Horizontal)
+        ============================================ */
+        #biotech-section {
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+            background: var(--void);
+        }
+
+        .biotech-pin {
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        .biotech-track {
+            display: flex;
+            width: fit-content;
+            padding-left: 10vw;
+        }
+
+        .biotech-intro {
+            width: 40vw;
+            padding-right: 5vw;
+            flex-shrink: 0;
+        }
+
+        .biotech-intro .section-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.3em;
+            color: var(--neural-pink);
+            margin-bottom: 2rem;
+            display: block;
+        }
+
+        .biotech-intro h2 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 400;
+            line-height: 0.95;
+            margin-bottom: 2rem;
+        }
+
+        .biotech-intro p {
+            font-size: 1rem;
+            font-weight: 300;
+            line-height: 1.9;
+            color: var(--text-dim);
+            max-width: 450px;
+        }
+
+        .bio-card {
+            width: 35vw;
+            height: 70vh;
+            border-left: 1px solid var(--nebula-edge);
+            padding: 3rem;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 45, 106, 0.02) 100%);
+        }
+
+        .bio-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .bio-card-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.2em;
+            color: var(--text-dim);
+        }
+
+        .bio-card-title {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 400;
+            margin-top: 2rem;
+            line-height: 1.1;
+        }
+
+        .bio-visual {
+            position: relative;
+            height: 200px;
+            margin: 2rem 0;
+        }
+
+        .dna-strand {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+        }
+
+        .dna-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .dna-helix {
+            fill: none;
+            stroke: var(--neural-pink);
+            stroke-width: 2;
+            opacity: 0.6;
+        }
+
+        .dna-helix-2 {
+            fill: none;
+            stroke: var(--bio-green);
+            stroke-width: 2;
+            opacity: 0.6;
+        }
+
+        .bio-card-description {
+            font-size: 0.9rem;
+            font-weight: 300;
+            line-height: 1.8;
+            color: var(--text-dim);
+        }
+
+        .bio-card-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding-top: 2rem;
+            border-top: 1px solid var(--nebula-edge);
+        }
+
+        .bio-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .bio-stat-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.55rem;
+            letter-spacing: 0.15em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        .bio-stat-value {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.8rem;
+            color: var(--neural-pink);
+        }
+
+        /* ============================================
+           SECTION 4: The Vessel
+        ============================================ */
+        #vessel-section {
+            min-height: 300vh;
+            position: relative;
+            background: linear-gradient(180deg, var(--void) 0%, #060810 100%);
+        }
+
+        .vessel-sticky {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .vessel-viewport {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vessel-blueprint {
+            position: absolute;
+            width: 80vw;
+            max-width: 1200px;
+            opacity: 0;
+        }
+
+        .blueprint-svg {
+            width: 100%;
+            height: auto;
+        }
+
+        .blueprint-line {
+            fill: none;
+            stroke: var(--cryo-dim);
+            stroke-width: 0.5;
+            opacity: 0.4;
+        }
+
+        .blueprint-highlight {
+            fill: none;
+            stroke: var(--cryo-cyan);
+            stroke-width: 1;
+            opacity: 0;
+        }
+
+        .vessel-info {
+            position: absolute;
+            top: 10vh;
+            left: 8vw;
+            z-index: 10;
+        }
+
+        .vessel-info .section-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.3em;
+            color: var(--bio-green);
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .vessel-info h2 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 400;
+            line-height: 0.95;
+        }
+
+        .vessel-layer-labels {
+            position: absolute;
+            right: 8vw;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            z-index: 10;
+        }
+
+        .layer-label {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            opacity: 0;
+            transform: translateX(20px);
+        }
+
+        .layer-indicator {
+            width: 30px;
+            height: 1px;
+            background: var(--cryo-cyan);
+        }
+
+        .layer-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        .vessel-specs {
+            position: absolute;
+            bottom: 10vh;
+            left: 8vw;
+            right: 8vw;
+            display: flex;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        .spec-block {
+            opacity: 0;
+        }
+
+        .spec-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.55rem;
+            letter-spacing: 0.15em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .spec-value {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .spec-unit {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            margin-left: 4px;
+        }
+
+        /* ============================================
+           SECTION 5: The Journey (Horizontal)
+        ============================================ */
+        #journey-section {
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+            background: var(--void);
+        }
+
+        .journey-pin {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .journey-track {
+            display: flex;
+            width: fit-content;
+        }
+
+        .journey-intro {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 8vw;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .journey-intro .section-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.3em;
+            color: var(--cryo-cyan);
+            margin-bottom: 2rem;
+        }
+
+        .journey-intro h2 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(3rem, 10vw, 7rem);
+            font-weight: 400;
+            line-height: 0.95;
+            max-width: 800px;
+        }
+
+        .journey-milestone {
+            width: 60vw;
+            height: 100vh;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 5vw;
+            position: relative;
+            border-left: 1px solid var(--nebula-edge);
+        }
+
+        .milestone-distance {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.3em;
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+        }
+
+        .milestone-title {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 400;
+            line-height: 1.1;
+            margin-bottom: 2rem;
+        }
+
+        .milestone-log {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 300;
+            line-height: 1.9;
+            color: var(--text-dim);
+            max-width: 450px;
+            margin-bottom: 2rem;
+        }
+
+        .milestone-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            color: var(--cryo-cyan);
+            padding: 8px 0;
+            border-top: 1px solid var(--nebula-edge);
+            display: inline-block;
+        }
+
+        .stars-horizontal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .star-dot {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--text-dim);
+            border-radius: 50%;
+        }
+
+        /* ============================================
+           SECTION 6: The Archive
+        ============================================ */
+        #archive-section {
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--void) 0%, #050608 100%);
+            padding: 10vh 0;
+            position: relative;
+        }
+
+        .archive-header {
+            padding: 0 8vw;
+            margin-bottom: 6vh;
+        }
+
+        .archive-header .section-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.3em;
+            color: var(--neural-pink);
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .archive-header h2 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 400;
+            line-height: 0.95;
+        }
+
+        .archive-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1px;
+            padding: 0 4vw;
+        }
+
+        .archive-item {
+            position: relative;
+            padding: 2rem;
+            background: rgba(10, 11, 18, 0.5);
+            border: 1px solid var(--nebula-edge);
+            cursor: pointer;
+            transition: border-color 0.3s ease, background 0.3s ease;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .archive-item:hover {
+            border-color: var(--cryo-dim);
+            background: rgba(0, 240, 255, 0.02);
+        }
+
+        .archive-item.col-4 { grid-column: span 4; }
+        .archive-item.col-6 { grid-column: span 6; }
+        .archive-item.col-8 { grid-column: span 8; }
+        .archive-item.col-12 { grid-column: span 12; }
+
+        .archive-category {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.55rem;
+            letter-spacing: 0.2em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .archive-title {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.4rem;
+            font-weight: 400;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        .archive-meta {
+            display: flex;
+            gap: 20px;
+        }
+
+        .meta-item {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            color: var(--text-dim);
+        }
+
+        .meta-value {
+            color: var(--text-primary);
+            margin-left: 5px;
+        }
+
+        .archive-data {
+            display: flex;
+            gap: 30px;
+            margin-top: auto;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--nebula-edge);
+        }
+
+        .data-point {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .data-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.55rem;
+            letter-spacing: 0.15em;
+            color: var(--text-dim);
+        }
+
+        .data-value {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.2rem;
+        }
+
+        .data-value.cyan { color: var(--cryo-cyan); }
+        .data-value.pink { color: var(--neural-pink); }
+        .data-value.green { color: var(--bio-green); }
+
+        /* ============================================
+           SECTION 7: The Message
+        ============================================ */
+        #message-section {
+            height: 200vh;
+            background: var(--void);
+            position: relative;
+        }
+
+        .message-sticky {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 8vw;
+        }
+
+        .message-text {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            font-weight: 400;
+            line-height: 1.5;
+            max-width: 900px;
+            opacity: 0;
+        }
+
+        .message-text em {
+            font-style: italic;
+            color: var(--cryo-cyan);
+        }
+
+        .final-vessel {
+            position: absolute;
+            bottom: 15vh;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+        }
+
+        .vessel-icon {
+            width: 40px;
+            height: 60px;
+            border: 1px solid var(--cryo-dim);
+            border-radius: 20px 20px 10px 10px;
+            position: relative;
+        }
+
+        .vessel-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 80px;
+            background: radial-gradient(ellipse, rgba(0, 240, 255, 0.2) 0%, transparent 70%);
+        }
+
+        .distant-star {
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background: var(--plasma-white);
+            border-radius: 50%;
+            box-shadow: 0 0 20px 5px rgba(240, 244, 255, 0.3);
+        }
+
+        /* ============================================
+           Progress Indicator
+        ============================================ */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--cryo-cyan), var(--neural-pink));
+            z-index: 10000;
+        }
+
+        .nav-dots {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border: 1px solid var(--text-dim);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-dot.active {
+            border-color: var(--cryo-cyan);
+            background: var(--cryo-cyan);
+        }
+
+        .nav-dot::after {
+            content: attr(data-label);
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            color: var(--text-dim);
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .nav-dot:hover::after {
+            opacity: 1;
+        }
+
+        /* ============================================
+           Responsive
+        ============================================ */
+        @media (max-width: 1024px) {
+            .chambers-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .archive-item.col-4,
+            .archive-item.col-6,
+            .archive-item.col-8 {
+                grid-column: span 6;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .chambers-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .archive-item.col-4,
+            .archive-item.col-6,
+            .archive-item.col-8,
+            .archive-item.col-12 {
+                grid-column: span 12;
+            }
+            
+            .nav-dots {
+                display: none;
+            }
+            
+            .vessel-layer-labels {
+                display: none;
+            }
+            
+            .bio-card {
+                width: 85vw;
+            }
+            
+            .journey-milestone {
+                width: 85vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Noise Overlay -->
+    <div class="noise-overlay"></div>
+    
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+    <div class="cursor-dot"></div>
+    
+    <!-- Progress Bar -->
+    <div class="progress-bar"></div>
+    
+    <!-- Navigation Dots -->
+    <nav class="nav-dots">
+        <div class="nav-dot" data-label="Transmission" data-section="entry"></div>
+        <div class="nav-dot" data-label="Cryogenic Vault" data-section="cryogenic-vault"></div>
+        <div class="nav-dot" data-label="Biotech" data-section="biotech-section"></div>
+        <div class="nav-dot" data-label="Vessel" data-section="vessel-section"></div>
+        <div class="nav-dot" data-label="Journey" data-section="journey-section"></div>
+        <div class="nav-dot" data-label="Archive" data-section="archive-section"></div>
+        <div class="nav-dot" data-label="Message" data-section="message-section"></div>
+    </nav>
+
+    <!-- Star Field Canvas -->
+    <canvas id="starfield"></canvas>
+    
+    <!-- Frost Overlay -->
+    <div class="frost-overlay"></div>
+
+    <!-- ============================================
+         SECTION 1: ENTRY - Transmission Received
+    ============================================ -->
+    <section id="entry">
+        <div class="entry-content">
+            <div class="transmission-line">
+                <p class="transmission-text">Humanity was never meant to stay.</p>
+            </div>
+            
+            <div class="origin-insignia">
+                <h1>ORIGIN</h1>
+                <p class="origin-subtitle">The Cryogenic Frontier</p>
+            </div>
+            
+            <div class="capsule-container">
+                <div class="cryo-capsule">
+                    <div class="capsule-body">
+                        <div class="capsule-glass">
+                            <div class="frost-pattern"></div>
+                        </div>
+                    </div>
+                    <div class="capsule-stats">
+                        <div class="stat-row">
+                            <span class="stat-label">TEMP</span>
+                            <span class="stat-value">-196.2°C</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">STATUS</span>
+                            <span class="stat-value">STASIS</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">DURATION</span>
+                            <span class="stat-value">127Y 42D</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="scroll-indicator">
+                <span class="system-mono" style="color: var(--text-dim);">Scroll to begin</span>
+                <div class="scroll-line"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 2: Cryogenic Vault
+    ============================================ -->
+    <section id="cryogenic-vault">
+        <div class="vault-header">
+            <span class="section-number">02 — CRYOGENIC SYSTEMS</span>
+            <h2 class="vault-title">The Vault of<br>Suspended Lives</h2>
+            <p class="vault-description">
+                Within these chambers, humanity sleeps through centuries. Each capsule maintains 
+                biological functions at the threshold of existence, preserving consciousness 
+                for a destination none will live to see reached.
+            </p>
+        </div>
+        
+        <div class="chambers-grid">
+            <div class="chamber" data-temp="-196.2" data-status="OPTIMAL">
+                <div class="chamber-inner">
+                    <div class="chamber-capsule">
+                        <div class="chamber-glow"></div>
+                    </div>
+                </div>
+                <div class="chamber-data">
+                    <span class="chamber-id">CHAMBER α-001</span>
+                    <div class="chamber-metrics">
+                        <div class="metric">
+                            <div class="metric-bar">
+                                <div class="metric-fill" style="width: 94%;"></div>
+                            </div>
+                            <span class="metric-value">94%</span>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-bar">
+                                <div class="metric-fill" style="width: 100%;"></div>
+                            </div>
+                            <span class="metric-value">100%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="heartbeat-line">
+                    <svg class="heartbeat-svg" viewBox="0 0 100 30">
+                        <path class="heartbeat-path" d="M0,15 L20,15 L25,5 L30,25 L35,10 L40,20 L45,15 L100,15"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <div class="chamber" data-temp="-195.8" data-status="OPTIMAL">
+                <div class="chamber-inner">
+                    <div class="chamber-capsule">
+                        <div class="chamber-glow"></div>
+                    </div>
+                </div>
+                <div class="chamber-data">
+                    <span class="chamber-id">CHAMBER α-002</span>
+                    <div class="chamber-metrics">
+                        <div class="metric">
+                            <div class="metric-bar">
+                                <div class="metric-fill" style="width: 91%;"></div>
+                            </div>
+                            <span class="metric-value">91%</span>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-bar">
+                                <div class="metric-fill" style="width: 98%;"></div>
+                            </div>
+                            <span class="metric-value">98%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="heartbeat-line">
+                    <svg class="heartbeat-svg" viewBox="0 0 100 30">
+                        <path class="heartbeat-path" d="M0,15 L20,15 L25,5 L30,25 L35,10 L40,20 L45,15 L100,15"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <div class="chamber" data-temp="-196.5" data-status="OPTIMAL">
+                <div class="chamber-inner">
+                    <div class="chamber-capsule">
+                        <div class="chamber-glow"></div>
+                    </div>
+                </div>
+                <div class="chamber-data">
+                    <span class="chamber-id">CHAMBER α-003</span>
+                    <div class="chamber-metrics">
+                        <div class="metric">
+                            <div class="metric-bar">
+                                <div class="metric-fill" style="width: 97%;"></div>
+                            </div>
+                            <span class="metric-value">97%</span>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-bar">
+                                <div class="metric-fill" style="width: 100%;"></div>
+                            </div>
+                            <span class="metric-value">100%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="heartbeat-line">
+                    <svg class="heartbeat-svg" viewBox="0 0 100 30">
+                        <path class="heartbeat-path" d="M0,15 L20,15 L25,5 L30,25 L35,10 L40,20 L45,15 L100,15"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <div class="chamber" data-temp="-194.9" data-status="OPTIMAL">
+                <div class="chamber-inner">
+                    <div class="chamber-capsule">
+                        <div class="chamber-glow"></div>
+                    </div>
+                </div>
+                <div class="chamber-data">
+                    <span class="chamber-id">CHAMBER α-004</span>
+                    <div class="chamber-metrics">
+                        <div class="metric">
+                            <div class="metric-bar">
+                                <div class="metric-fill" style="width: 89%;"></div>
+                            </div>
+                            <span class="metric-value">89%</span>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-bar">
+                                <div class="metric-fill" style="width: 95%;"></div>
+                            </div>
+                            <span class="metric-value">95%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="heartbeat-line">
+                    <svg class="heartbeat-svg" viewBox="0 0 100 30">
+                        <path class="heartbeat-path" d="M0,15 L20,15 L25,5 L30,25 L35,10 L40,20 L45,15 L100,15"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <div class="chamber" data-temp="-196.1" data-status="OPTIMAL">
+                <div class="chamber-inner">
+                    <div class="chamber-capsule">
+                        <div class="chamber-glow"></div>
+                    </div>
+                </div>
+                <div class="chamber-data">
+                    <span class="chamber-id">CHAMBER α-005</span>
+                    <div class="chamber-metrics">
+                        <div class="metric">
+                            <div class="metric-bar">
+                                <div class="metric-fill" style="width: 96%;"></div>
+                            </div>
+                            <span class="metric-value">96%</span>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-bar">
+                                <div class="metric-fill" style="width: 99%;"></div>
+                            </div>
+                            <span class="metric-value">99%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="heartbeat-line">
+                    <svg class="heartbeat-svg" viewBox="0 0 100 30">
+                        <path class="heartbeat-path" d="M0,15 L20,15 L25,5 L30,25 L35,10 L40,20 L45,15 L100,15"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <div class="chamber" data-temp="-196.3" data-status="OPTIMAL">
+                <div class="chamber-inner">
+                    <div class="chamber-capsule">
+                        <div class="chamber-glow"></div>
+                    </div>
+                </div>
+                <div class="chamber-data">
+                    <span class="chamber-id">CHAMBER α-006</span>
+                    <div class="chamber-metrics">
+                        <div class="metric">
+                            <div class="metric-bar">
+                                <div class="metric-fill" style="width: 93%;"></div>
+                            </div>
+                            <span class="metric-value">93%</span>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-bar">
+                                <div class="metric-fill" style="width: 100%;"></div>
+                            </div>
+                            <span class="metric-value">100%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="heartbeat-line">
+                    <svg class="heartbeat-svg" viewBox="0 0 100 30">
+                        <path class="heartbeat-path" d="M0,15 L20,15 L25,5 L30,25 L35,10 L40,20 L45,15 L100,15"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 3: Biotechnical Evolution
+    ============================================ -->
+    <section id="biotech-section">
+        <div class="biotech-pin">
+            <div class="biotech-track">
+                <div class="biotech-intro">
+                    <span class="section-number">03 — BIOTECHNICAL EVOLUTION</span>
+                    <h2>Adapting the<br>Human Form</h2>
+                    <p>
+                        To survive the void, humanity must evolve. Our scientists have engineered 
+                        cellular modifications that enable survival in low-gravity, high-radiation 
+                        environments, fundamentally altering what it means to be human.
+                    </p>
+                </div>
+                
+                <div class="bio-card">
+                    <div class="bio-card-header">
+                        <span class="bio-card-number">001</span>
+                    </div>
+                    <h3 class="bio-card-title">Neural Interface<br>Augmentation</h3>
+                    <div class="bio-visual">
+                        <div class="dna-strand">
+                            <svg class="dna-svg" viewBox="0 0 200 200">
+                                <path class="dna-helix" d="M20,20 Q100,50 180,20 Q100,80 20,100 Q100,120 180,100 Q100,160 20,180"/>
+                                <path class="dna-helix-2" d="M180,20 Q100,50 20,20 Q100,80 180,100 Q100,120 20,100 Q100,160 180,180"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="bio-card-description">
+                        Direct neural connections enable seamless interface with spacecraft systems, 
+                        allowing consciousness to extend beyond biological limitations.
+                    </p>
+                    <div class="bio-card-stats">
+                        <div class="bio-stat">
+                            <span class="bio-stat-label">Latency</span>
+                            <span class="bio-stat-value">0.3ms</span>
+                        </div>
+                        <div class="bio-stat">
+                            <span class="bio-stat-label">Bandwidth</span>
+                            <span class="bio-stat-value">12TB/s</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bio-card">
+                    <div class="bio-card-header">
+                        <span class="bio-card-number">002</span>
+                    </div>
+                    <h3 class="bio-card-title">Radiation-Resistant<br>Cellular Structure</h3>
+                    <div class="bio-visual">
+                        <div class="dna-strand">
+                            <svg class="dna-svg" viewBox="0 0 200 200">
+                                <path class="dna-helix" d="M50,10 Q150,40 50,70 Q150,100 50,130 Q150,160 50,190"/>
+                                <path class="dna-helix-2" d="M150,10 Q50,40 150,70 Q50,100 150,130 Q50,160 150,190"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="bio-card-description">
+                        Engineered DNA repair mechanisms and reinforced cellular membranes provide 
+                        unprecedented protection against cosmic radiation exposure.
+                    </p>
+                    <div class="bio-card-stats">
+                        <div class="bio-stat">
+                            <span class="bio-stat-label">Resistance</span>
+                            <span class="bio-stat-value">847%</span>
+                        </div>
+                        <div class="bio-stat">
+                            <span class="bio-stat-label">Repair Rate</span>
+                            <span class="bio-stat-value">12x</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bio-card">
+                    <div class="bio-card-header">
+                        <span class="bio-card-number">003</span>
+                    </div>
+                    <h3 class="bio-card-title">Extended<br>Hibernation Biology</h3>
+                    <div class="bio-visual">
+                        <div class="dna-strand">
+                            <svg class="dna-svg" viewBox="0 0 200 200">
+                                <path class="dna-helix" d="M30,30 Q100,60 170,30 L170,170 Q100,140 30,170 Z"/>
+                                <path class="dna-helix-2" d="M170,30 Q100,60 30,30 L30,170 Q100,140 170,170 Z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="bio-card-description">
+                        Modified metabolic processes enable centuries-long stasis without 
+                        muscular atrophy or cognitive degradation upon revival.
+                    </p>
+                    <div class="bio-card-stats">
+                        <div class="bio-stat">
+                            <span class="bio-stat-label">Max Duration</span>
+                            <span class="bio-stat-value">340y</span>
+                        </div>
+                        <div class="bio-stat">
+                            <span class="bio-stat-label">Revival Rate</span>
+                            <span class="bio-stat-value">99.7%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bio-card">
+                    <div class="bio-card-header">
+                        <span class="bio-card-number">004</span>
+                    </div>
+                    <h3 class="bio-card-title">Synthetic Organ<br>Systems</h3>
+                    <div class="bio-visual">
+                        <div class="dna-strand">
+                            <svg class="dna-svg" viewBox="0 0 200 200">
+                                <circle class="dna-helix" cx="100" cy="100" r="60" stroke-dasharray="10 5"/>
+                                <circle class="dna-helix-2" cx="100" cy="100" r="40" stroke-dasharray="10 5"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="bio-card-description">
+                        Bio-printed organs with enhanced filtration capabilities process 
+                        toxins more efficiently and require minimal energy during stasis.
+                    </p>
+                    <div class="bio-card-stats">
+                        <div class="bio-stat">
+                            <span class="bio-stat-label">Efficiency</span>
+                            <span class="bio-stat-value">340%</span>
+                        </div>
+                        <div class="bio-stat">
+                            <span class="bio-stat-label">Lifespan</span>
+                            <span class="bio-stat-value">∞</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 4: The Vessel
+    ============================================ -->
+    <section id="vessel-section">
+        <div class="vessel-sticky">
+            <div class="vessel-info">
+                <span class="section-number">04 — INTERSTELLAR VESSEL</span>
+                <h2>The Ark of<br>Consciousness</h2>
+            </div>
+            
+            <div class="vessel-viewport">
+                <div class="vessel-blueprint">
+                    <svg class="blueprint-svg" viewBox="0 0 800 400">
+                        <!-- Main Hull -->
+                        <path class="blueprint-line" d="M100,200 L200,100 L600,100 L700,200 L600,300 L200,300 Z"/>
+                        <path class="blueprint-highlight bh-1" d="M100,200 L200,100 L600,100 L700,200 L600,300 L200,300 Z"/>
+                        
+                        <!-- Central Core -->
+                        <ellipse class="blueprint-line" cx="400" cy="200" rx="120" ry="60"/>
+                        <ellipse class="blueprint-highlight bh-2" cx="400" cy="200" rx="120" ry="60"/>
+                        
+                        <!-- Cryo Chambers -->
+                        <line class="blueprint-line" x1="280" y1="150" x2="280" y2="250"/>
+                        <line class="blueprint-line" x1="320" y1="150" x2="320" y2="250"/>
+                        <line class="blueprint-line" x1="480" y1="150" x2="480" y2="250"/>
+                        <line class="blueprint-line" x1="520" y1="150" x2="520" y2="250"/>
+                        
+                        <!-- Propulsion -->
+                        <path class="blueprint-line" d="M700,200 L780,180 L780,220 Z"/>
+                        <path class="blueprint-highlight bh-3" d="M700,200 L780,180 L780,220 Z"/>
+                        
+                        <!-- Antenna -->
+                        <line class="blueprint-line" x1="200" y1="100" x2="180" y2="50"/>
+                        <circle class="blueprint-line" cx="180" cy="50" r="10"/>
+                        
+                        <!-- Habitat Dome -->
+                        <ellipse class="blueprint-line" cx="350" cy="200" rx="40" ry="80"/>
+                        <ellipse class="blueprint-highlight bh-4" cx="350" cy="200" rx="40" ry="80"/>
+                        
+                        <!-- Bridge -->
+                        <rect class="blueprint-line" x="560" y="160" width="60" height="80" rx="5"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <div class="vessel-layer-labels">
+                <div class="layer-label" data-layer="1">
+                    <div class="layer-indicator"></div>
+                    <span class="layer-text">Hull Structure</span>
+                </div>
+                <div class="layer-label" data-layer="2">
+                    <div class="layer-indicator"></div>
+                    <span class="layer-text">Central Core</span>
+                </div>
+                <div class="layer-label" data-layer="3">
+                    <div class="layer-indicator"></div>
+                    <span class="layer-text">Propulsion</span>
+                </div>
+                <div class="layer-label" data-layer="4">
+                    <div class="layer-indicator"></div>
+                    <span class="layer-text">Habitat Dome</span>
+                </div>
+            </div>
+            
+            <div class="vessel-specs">
+                <div class="spec-block">
+                    <span class="spec-label">Length</span>
+                    <span class="spec-value">2.4<span class="spec-unit">km</span></span>
+                </div>
+                <div class="spec-block">
+                    <span class="spec-label">Crew Capacity</span>
+                    <span class="spec-value">12,847<span class="spec-unit">souls</span></span>
+                </div>
+                <div class="spec-block">
+                    <span class="spec-label">Max Velocity</span>
+                    <span class="spec-value">0.15<span class="spec-unit">c</span></span>
+                </div>
+                <div class="spec-block">
+                    <span class="spec-label">Mission Duration</span>
+                    <span class="spec-value">847<span class="spec-unit">years</span></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 5: The Journey
+    ============================================ -->
+    <section id="journey-section">
+        <div class="journey-pin">
+            <div class="journey-track">
+                <div class="journey-intro">
+                    <span class="section-number">05 — THE VOYAGE</span>
+                    <h2>Across the<br>Infinite Dark</h2>
+                    <div class="stars-horizontal" id="journey-stars"></div>
+                </div>
+                
+                <div class="journey-milestone">
+                    <span class="milestone-distance">0.000001 LY</span>
+                    <h3 class="milestone-title">Departure from<br>Earth Orbit</h3>
+                    <p class="milestone-log">
+                        The final farewell to humanity's cradle. As the vessel breaches Earth's 
+                        gravitational embrace, 12,847 souls enter their century-long slumber, 
+                        trusting the ship's autonomous systems to shepherd them through the void.
+                    </p>
+                    <span class="milestone-time">Mission Day 001 — 00:00:00 UTC</span>
+                </div>
+                
+                <div class="journey-milestone">
+                    <span class="milestone-distance">0.001 LY</span>
+                    <h3 class="milestone-title">Crossing the<br>Kuiper Belt</h3>
+                    <p class="milestone-log">
+                        Navigation systems engage autonomous course corrections as the vessel 
+                        navigates the debris field beyond Neptune. The last physical remnants 
+                        of the solar system fade into the rear sensors.
+                    </p>
+                    <span class="milestone-time">Mission Year 012</span>
+                </div>
+                
+                <div class="journey-milestone">
+                    <span class="milestone-distance">0.5 LY</span>
+                    <h3 class="milestone-title">Entering<br>Interstellar Space</h3>
+                    <p class="milestone-log">
+                        The heliosphere falls behind. No longer sheltered by the Sun's protective 
+                        bubble, the vessel now traverses true interstellar medium. Radiation 
+                        shielding operates at maximum capacity.
+                    </p>
+                    <span class="milestone-time">Mission Year 042</span>
+                </div>
+                
+                <div class="journey-milestone">
+                    <span class="milestone-distance">4.24 LY</span>
+                    <h3 class="milestone-title">Approaching<br>Proxima Centauri</h3>
+                    <p class="milestone-log">
+                        The first destination emerges from the darkness. Sensors detect the 
+                        trinary star system's gravitational influence. The ship's AI begins 
+                        calculating optimal approach trajectory for orbital insertion.
+                    </p>
+                    <span class="milestone-time">Mission Year 283</span>
+                </div>
+                
+                <div class="journey-milestone">
+                    <span class="milestone-distance">UNKNOWN</span>
+                    <h3 class="milestone-title">Beyond the<br>Known Frontier</h3>
+                    <p class="milestone-log">
+                        The true journey has only begun. With Proxima as a waystation, the 
+                        vessel's trajectory points toward unexplored systems. Each light year 
+                        crossed is a step further from everything humanity has ever known.
+                    </p>
+                    <span class="milestone-time">Mission Year 847 — Projected</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 6: The Archive
+    ============================================ -->
+    <section id="archive-section">
+        <div class="archive-header">
+            <span class="section-number">06 — RESEARCH ARCHIVE</span>
+            <h2>Scientific<br>Documentation</h2>
+        </div>
+        
+        <div class="archive-grid">
+            <div class="archive-item col-6">
+                <span class="archive-category">Biological Research</span>
+                <h3 class="archive-title">Cryogenic Suspension Protocol v12.4</h3>
+                <p class="archive-log" style="color: var(--text-dim); font-size: 0.85rem; line-height: 1.7;">
+                    Detailed documentation of the vitrification process that enables cellular 
+                    preservation at near-absolute zero temperatures.
+                </p>
+                <div class="archive-data">
+                    <div class="data-point">
+                        <span class="data-label">Success Rate</span>
+                        <span class="data-value cyan">99.7%</span>
+                    </div>
+                    <div class="data-point">
+                        <span class="data-label">Subjects</span>
+                        <span class="data-value">14,203</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="archive-item col-6">
+                <span class="archive-category">Propulsion Systems</span>
+                <h3 class="archive-title">Antimatter Containment Field Analysis</h3>
+                <p class="archive-log" style="color: var(--text-dim); font-size: 0.85rem; line-height: 1.7;">
+                    Technical specifications for magnetic confinement systems that store 
+                    antimatter fuel for interstellar propulsion.
+                </p>
+                <div class="archive-data">
+                    <div class="data-point">
+                        <span class="data-label">Capacity</span>
+                        <span class="data-value pink">2.4 kg</span>
+                    </div>
+                    <div class="data-point">
+                        <span class="data-label">Stability</span>
+                        <span class="data-value">99.99%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="archive-item col-4">
+                <span class="archive-category">Ecosystem</span>
+                <h3 class="archive-title">Artificial Biosphere Stability Report</h3>
+                <div class="archive-meta">
+                    <span class="meta-item">CYCLE:<span class="meta-value">4,287</span></span>
+                </div>
+                <div class="archive-data">
+                    <div class="data-point">
+                        <span class="data-label">O₂ Production</span>
+                        <span class="data-value green">Normal</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="archive-item col-4">
+                <span class="archive-category">Navigation</span>
+                <h3 class="archive-title">Stellar Cartography Update</h3>
+                <div class="archive-meta">
+                    <span class="meta-item">SYSTEMS:<span class="meta-value">847</span></span>
+                </div>
+                <div class="archive-data">
+                    <div class="data-point">
+                        <span class="data-label">Habitable</span>
+                        <span class="data-value cyan">23</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="archive-item col-4">
+                <span class="archive-category">Medical</span>
+                <h3 class="archive-title">Revival Simulation Results</h3>
+                <div class="archive-meta">
+                    <span class="meta-item">TRIALS:<span class="meta-value">12,409</span></span>
+                </div>
+                <div class="archive-data">
+                    <div class="data-point">
+                        <span class="data-label">Success</span>
+                        <span class="data-value pink">99.2%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="archive-item col-8">
+                <span class="archive-category">Mission Control</span>
+                <h3 class="archive-title">Autonomous Systems Integrity Log</h3>
+                <p class="archive-log" style="color: var(--text-dim); font-size: 0.85rem; line-height: 1.7;">
+                    Continuous monitoring data from all shipboard AI systems, ensuring 
+                    fail-safe operation across all critical flight parameters.
+                </p>
+                <div class="archive-data">
+                    <div class="data-point">
+                        <span class="data-label">Uptime</span>
+                        <span class="data-value cyan">847y 42d</span>
+                    </div>
+                    <div class="data-point">
+                        <span class="data-label">Errors</span>
+                        <span class="data-value green">0</span>
+                    </div>
+                    <div class="data-point">
+                        <span class="data-label">AI Cores</span>
+                        <span class="data-value">12</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="archive-item col-4">
+                <span class="archive-category">Communication</span>
+                <h3 class="archive-title">Deep Space Transmission Array</h3>
+                <div class="archive-meta">
+                    <span class="meta-item">RANGE:<span class="meta-value">∞</span></span>
+                </div>
+                <div class="archive-data">
+                    <div class="data-point">
+                        <span class="data-label">Latency</span>
+                        <span class="data-value pink">4.24y</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 7: The Message
+    ============================================ -->
+    <section id="message-section">
+        <div class="message-sticky">
+            <p class="message-text">
+                We are not escaping Earth.<br>
+                <em>We are continuing life.</em>
+            </p>
+            
+            <div class="final-vessel">
+                <div class="vessel-icon">
+                    <div class="vessel-glow"></div>
+                </div>
+                <div class="distant-star"></div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // ============================================
+        // GSAP & ScrollTrigger Initialization
+        // ============================================
+        gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+        // ============================================
+        // Custom Cursor
+        // ============================================
+        const cursor = document.querySelector('.cursor');
+        const cursorDot = document.querySelector('.cursor-dot');
+        
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX - 10, y: e.clientY - 10, duration: 0.3 });
+            gsap.to(cursorDot, { x: e.clientX - 2, y: e.clientY - 2, duration: 0.1 });
+        });
+
+        // ============================================
+        // Star Field Canvas
+        // ============================================
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initStars();
+        }
+        
+        function initStars() {
+            stars = [];
+            const numStars = Math.floor((canvas.width * canvas.height) / 8000);
+            for (let i = 0; i < numStars; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 1.5 + 0.5,
+                    speed: Math.random() * 0.3 + 0.1,
+                    opacity: Math.random() * 0.8 + 0.2
+                });
+            }
+        }
+        
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            stars.forEach(star => {
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(232, 236, 244, ${star.opacity})`;
+                ctx.fill();
+                
+                // Subtle movement
+                star.y += star.speed;
+                if (star.y > canvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * canvas.width;
+                }
+                
+                // Twinkle effect
+                star.opacity += (Math.random() - 0.5) * 0.02;
+                star.opacity = Math.max(0.1, Math.min(1, star.opacity));
+            });
+            
+            requestAnimationFrame(animateStars);
+        }
+        
+        resizeCanvas();
+        animateStars();
+        window.addEventListener('resize', resizeCanvas);
+
+        // ============================================
+        // Progress Bar
+        // ============================================
+        gsap.to('.progress-bar', {
+            width: '100%',
+            ease: 'none',
+            scrollTrigger: {
+                trigger: 'body',
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 0.3
+            }
+        });
+
+        // ============================================
+        // Navigation Dots
+        // ============================================
+        const sections = ['entry', 'cryogenic-vault', 'biotech-section', 'vessel-section', 'journey-section', 'archive-section', 'message-section'];
+        const navDots = document.querySelectorAll('.nav-dot');
+        
+        sections.forEach((section, index) => {
+            ScrollTrigger.create({
+                trigger: `#${section}`,
+                start: 'top center',
+                end: 'bottom center',
+                onEnter: () => updateNavDot(index),
+                onEnterBack: () => updateNavDot(index)
+            });
+        });
+        
+        function updateNavDot(activeIndex) {
+            navDots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === activeIndex);
+            });
+        }
+        
+        navDots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                gsap.to(window, {
+                    duration: 1.5,
+                    scrollTo: { y: `#${sections[index]}`, offsetY: 0 },
+                    ease: 'power3.inOut'
+                });
+            });
+        });
+
+        // ============================================
+        // SECTION 1: Entry Animations
+        // ============================================
+        const entryTl = gsap.timeline({
+            scrollTrigger: {
+                trigger: '#entry',
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 1
+            }
+        });
+        
+        // Transmission line appears
+        gsap.to('.transmission-text', {
+            opacity: 1,
+            duration: 2,
+            delay: 0.5
+        });
+        
+        // Entry timeline
+        entryTl
+            .to('.transmission-text', { opacity: 0, duration: 0.5 }, 0.1)
+            .to('.origin-insignia', { opacity: 1, duration: 0.5 }, 0.2)
+            .to('.origin-insignia', { opacity: 0, duration: 0.5 }, 0.5)
+            .to('.capsule-container', { opacity: 1, duration: 0.5 }, 0.6)
+            .to('.capsule-container', { 
+                rotationY: 20,
+                duration: 1 
+            }, 0.7)
+            .to('.scroll-indicator', { opacity: 1, duration: 0.3 }, 0.9);
+
+        // ============================================
+        // SECTION 2: Cryogenic Vault
+        // ============================================
+        const chambers = document.querySelectorAll('.chamber');
+        
+        chambers.forEach((chamber, index) => {
+            gsap.from(chamber, {
+                opacity: 0,
+                y: 100,
+                duration: 1,
+                scrollTrigger: {
+                    trigger: chamber,
+                    start: 'top 80%',
+                    end: 'top 50%',
+                    scrub: 1
+                }
+            });
+        });
+        
+        // Frost overlay effect
+        ScrollTrigger.create({
+            trigger: '#cryogenic-vault',
+            start: 'top center',
+            end: 'bottom center',
+            onUpdate: (self) => {
+                const frostOverlay = document.querySelector('.frost-overlay');
+                frostOverlay.style.opacity = self.progress * 0.3;
+            }
+        });
+
+        // ============================================
+        // SECTION 3: Biotech Horizontal Scroll
+        // ============================================
+        const biotechTrack = document.querySelector('.biotech-track');
+        const biotechSection = document.getElementById('biotech-section');
+        
+        if (biotechTrack && biotechSection) {
+            const biotechCards = biotechTrack.querySelectorAll('.bio-card');
+            const trackWidth = biotechTrack.scrollWidth;
+            const viewportWidth = window.innerWidth;
+            const maxScroll = trackWidth - viewportWidth;
+            
+            gsap.to(biotechTrack, {
+                x: () => -maxScroll,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: biotechSection,
+                    start: 'top top',
+                    end: () => `+=${maxScroll}`,
+                    pin: true,
+                    scrub: 1,
+                    anticipatePin: 1,
+                    invalidateOnRefresh: true
+                }
+            });
+            
+            // Card animations
+            biotechCards.forEach((card, index) => {
+                gsap.from(card, {
+                    opacity: 0,
+                    x: 100,
+                    scrollTrigger: {
+                        trigger: card,
+                        containerAnimation: gsap.getById ? undefined : undefined,
+                        start: 'left 80%',
+                        end: 'left 50%',
+                        scrub: 1
+                    }
+                });
+            });
+        }
+
+        // ============================================
+        // SECTION 4: Vessel Blueprint
+        // ============================================
+        const vesselTl = gsap.timeline({
+            scrollTrigger: {
+                trigger: '#vessel-section',
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 1,
+                pin: '.vessel-sticky'
+            }
+        });
+        
+        vesselTl
+            .to('.vessel-blueprint', { opacity: 1, duration: 0.5 }, 0)
+            .to('.bh-1', { opacity: 1, duration: 0.3 }, 0.1)
+            .to('.layer-label', { opacity: 1, x: 0, stagger: 0.1, duration: 0.3 }, 0.2)
+            .to('.bh-2', { opacity: 1, duration: 0.3 }, 0.3)
+            .to('.bh-3', { opacity: 1, duration: 0.3 }, 0.4)
+            .to('.bh-4', { opacity: 1, duration: 0.3 }, 0.5)
+            .to('.spec-block', { opacity: 1, y: 0, stagger: 0.1, duration: 0.3 }, 0.6);
+        
+        gsap.set('.spec-block', { y: 20 });
+
+        // ============================================
+        // SECTION 5: Journey Horizontal Scroll
+        // ============================================
+        const journeyTrack = document.querySelector('.journey-track');
+        const journeySection = document.getElementById('journey-section');
+        
+        if (journeyTrack && journeySection) {
+            const journeyWidth = journeyTrack.scrollWidth;
+            const journeyViewport = window.innerWidth;
+            const journeyMaxScroll = journeyWidth - journeyViewport;
+            
+            gsap.to(journeyTrack, {
+                x: () => -journeyMaxScroll,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: journeySection,
+                    start: 'top top',
+                    end: () => `+=${journeyMaxScroll}`,
+                    pin: true,
+                    scrub: 1,
+                    anticipatePin: 1,
+                    invalidateOnRefresh: true
+                }
+            });
+            
+            // Generate journey stars
+            const journeyStars = document.getElementById('journey-stars');
+            if (journeyStars) {
+                for (let i = 0; i < 100; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star-dot';
+                    star.style.left = `${Math.random() * 100}%`;
+                    star.style.top = `${Math.random() * 100}%`;
+                    star.style.opacity = Math.random() * 0.5 + 0.2;
+                    journeyStars.appendChild(star);
+                }
+            }
+        }
+
+        // ============================================
+        // SECTION 6: Archive
+        // ============================================
+        const archiveItems = document.querySelectorAll('.archive-item');
+        
+        archiveItems.forEach((item, index) => {
+            gsap.from(item, {
+                opacity: 0,
+                y: 50,
+                duration: 0.8,
+                scrollTrigger: {
+                    trigger: item,
+                    start: 'top 85%',
+                    toggleActions: 'play none none reverse'
+                }
+            });
+        });
+
+        // ============================================
+        // SECTION 7: Final Message
+        // ============================================
+        const messageTl = gsap.timeline({
+            scrollTrigger: {
+                trigger: '#message-section',
+                start: 'top center',
+                end: 'center center',
+                scrub: 1
+            }
+        });
+        
+        messageTl
+            .to('.message-text', { opacity: 1, duration: 0.5 })
+            .to('.final-vessel', { opacity: 1, duration: 0.5 }, 0.3);
+
+        // ============================================
+        // Capsule 3D Rotation Effect
+        // ============================================
+        const capsuleContainer = document.querySelector('.capsule-container');
+        
+        if (capsuleContainer) {
+            document.addEventListener('mousemove', (e) => {
+                const rect = capsuleContainer.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                
+                const rotateY = ((e.clientX - centerX) / window.innerWidth) * 30;
+                const rotateX = ((e.clientY - centerY) / window.innerHeight) * -15;
+                
+                gsap.to('.capsule-body', {
+                    rotateY: rotateY,
+                    rotateX: rotateX,
+                    duration: 0.5,
+                    ease: 'power2.out'
+                });
+            });
+        }
+
+        // ============================================
+        // Chamber Hover Effects
+        // ============================================
+        chambers.forEach(chamber => {
+            chamber.addEventListener('mouseenter', () => {
+                gsap.to(chamber.querySelector('.chamber-glow'), {
+                    opacity: 1,
+                    scale: 1.1,
+                    duration: 0.5
+                });
+            });
+            
+            chamber.addEventListener('mouseleave', () => {
+                gsap.to(chamber.querySelector('.chamber-glow'), {
+                    opacity: 0,
+                    scale: 1,
+                    duration: 0.5
+                });
+            });
+        });
+
+        // ============================================
+        // Metric Bar Animation
+        // ============================================
+        const metricFills = document.querySelectorAll('.metric-fill');
+        
+        metricFills.forEach(fill => {
+            const width = fill.style.width;
+            fill.style.width = '0%';
+            
+            gsap.to(fill, {
+                width: width,
+                duration: 1.5,
+                ease: 'power2.out',
+                scrollTrigger: {
+                    trigger: fill,
+                    start: 'top 80%',
+                    toggleActions: 'play none none reverse'
+                }
+            });
+        });
+
+        // ============================================
+        // DNA Animation
+        // ============================================
+        const dnaStrands = document.querySelectorAll('.dna-strand');
+        
+        dnaStrands.forEach(strand => {
+            const helix = strand.querySelectorAll('.dna-helix, .dna-helix-2');
+            
+            gsap.to(helix, {
+                strokeDashoffset: 20,
+                duration: 3,
+                ease: 'none',
+                repeat: -1
+            });
+        });
+
+        // ============================================
+        // Refresh ScrollTrigger on Resize
+        // ============================================
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                ScrollTrigger.refresh();
+            }, 250);
+        });
+
+        // Initial refresh
+        ScrollTrigger.refresh();
+    </script>
+</body>
+</html>
